@@ -31,6 +31,10 @@
     <string name="btn_pick_folder">انتخاب پوشه…</string>
 
     <string name="btn_start">نصب پیش‌نیازها و ساخت</string>
+    <string name="btn_manual">حالت دستی (بدون نیاز به مجوز Termux)</string>
+    <string name="manual_title">اجرا در Termux</string>
+    <string name="manual_copied">دستور کپی شد. Termux را باز کنید، Paste کنید و Enter بزنید. بعد برگردید اینجا تا پیشرفت را ببینید.</string>
+    <string name="status_manual_wait">منتظر اجرای دستور کپی‌شده در Termux هستم…</string>
     <string name="log_title">گزارش</string>
 
     <string name="status_idle">آماده.</string>

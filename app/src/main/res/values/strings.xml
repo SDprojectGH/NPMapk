@@ -31,6 +31,10 @@
     <string name="btn_pick_folder">Browse…</string>
 
     <string name="btn_start">Install prerequisites &amp; build</string>
+    <string name="btn_manual">Manual mode (no Termux permission needed)</string>
+    <string name="manual_title">Run in Termux</string>
+    <string name="manual_copied">Command copied. Open Termux, paste it and press Enter. Then come back here to watch the progress.</string>
+    <string name="status_manual_wait">Waiting for you to run the copied command in Termux…</string>
     <string name="log_title">Log</string>
 
     <string name="status_idle">Ready.</string>

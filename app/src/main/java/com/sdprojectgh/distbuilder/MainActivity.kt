@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
     private var startedAt = 0L
     private var lastLog = ""
+    private var manualMode = false
 
     private val workDir: File get() = File(Environment.getExternalStorageDirectory(), "ReactDistBuilder/work")
     private val zipFile: File get() = File(workDir, "input.zip")
@@ -72,6 +73,7 @@ class MainActivity : AppCompatActivity() {
         }
         b.btnPickFolder.setOnClickListener { pickFolder.launch(null) }
         b.btnStart.setOnClickListener { startBuild() }
+        b.btnManual.setOnClickListener { startManual() }
 
         b.tvStatus.setText(R.string.status_idle)
     }
@@ -277,6 +279,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        manualMode = false
         startedAt = System.currentTimeMillis()
         lastLog = ""
         b.logText.text = ""
@@ -284,6 +287,54 @@ class MainActivity : AppCompatActivity() {
         b.tvStatus.setText(R.string.status_waiting)
         handler.removeCallbacks(poller)
         handler.post(poller)
+    }
+
+    /** Fallback that needs no Termux permission: the user pastes one command into Termux. */
+    private fun startManual() {
+        if (!hasStorageAccess()) {
+            toast(getString(R.string.err_need_permissions))
+            grantPermissions()
+            return
+        }
+        if (!zipFile.exists() || zipFile.length() == 0L) {
+            toast(getString(R.string.err_need_zip))
+            return
+        }
+        val out = b.outputPath.text?.toString()?.trim().orEmpty().trimEnd('/')
+        if (!out.startsWith("/")) {
+            toast(getString(R.string.err_need_output))
+            return
+        }
+        prefs.edit().putString("out", out).apply()
+
+        try {
+            workDir.mkdirs()
+            logFile.writeText("")
+            statusFile.writeText("QUEUED")
+            scriptFile.writeText(renderScript(workDir.absolutePath, out))
+        } catch (e: Exception) {
+            showMessage(getString(R.string.err_start, e.message ?: ""))
+            return
+        }
+
+        val command = "bash " + shellQuote(scriptFile.absolutePath)
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("termux-run", command))
+
+        manualMode = true
+        startedAt = System.currentTimeMillis()
+        lastLog = ""
+        b.logText.text = ""
+        setBusy(true)
+        b.tvStatus.setText(R.string.status_manual_wait)
+        handler.removeCallbacks(poller)
+        handler.post(poller)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.manual_title)
+            .setMessage(getString(R.string.manual_copied) + "\n\n" + command)
+            .setPositiveButton(R.string.btn_close, null)
+            .show()
     }
 
     private fun renderScript(work: String, out: String): String {
@@ -322,7 +373,13 @@ class MainActivity : AppCompatActivity() {
                 }
                 status == "QUEUED" -> {
                     val waited = System.currentTimeMillis() - startedAt
-                    b.tvStatus.setText(if (waited > 25_000) R.string.status_stuck else R.string.status_waiting)
+                    b.tvStatus.setText(
+                        when {
+                            manualMode -> R.string.status_manual_wait
+                            waited > 25_000 -> R.string.status_stuck
+                            else -> R.string.status_waiting
+                        }
+                    )
                     handler.postDelayed(this, 1000)
                 }
                 else -> setBusy(false)
@@ -356,6 +413,7 @@ class MainActivity : AppCompatActivity() {
     private fun setBusy(busy: Boolean) {
         b.progress.visibility = if (busy) View.VISIBLE else View.GONE
         b.btnStart.isEnabled = !busy
+        b.btnManual.isEnabled = !busy
     }
 
     // ---------------------------------------------------------------- helpers
