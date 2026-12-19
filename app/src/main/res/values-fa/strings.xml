@@ -16,6 +16,9 @@
     <string name="setup_title">راه‌اندازی Termux</string>
     <string name="setup_copied">دستور کپی شد. Termux را باز کنید، آن را Paste کنید، Enter بزنید و دسترسی ذخیره‌سازی را تأیید کنید. سپس به اینجا برگردید.</string>
     <string name="btn_close">بستن</string>
+    <string name="btn_open_settings">باز کردن تنظیمات اپ</string>
+    <string name="perm_fix_title">مجوز لازم است</string>
+    <string name="perm_fix_message">اندروید مجوز اجرای دستور در Termux را نداد.\n\n۱. روی باز کردن تنظیمات اپ بزنید.\n۲. به Permissions و بعد Additional permissions بروید.\n۳. گزینه Run commands in Termux environment را روی Allow بگذارید.\n\nاگر این گزینه در لیست نیست، یعنی Termux را بعد از این اپ نصب کرده‌اید. این اپ را حذف و دوباره نصب کنید (Termux نصب بماند).</string>
 
     <string name="step_zip">۲. فایل ZIP پروژه</string>
     <string name="zip_none">فایلی انتخاب نشده</string>

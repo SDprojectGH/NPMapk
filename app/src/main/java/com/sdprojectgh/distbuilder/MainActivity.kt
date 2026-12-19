@@ -99,6 +99,25 @@ class MainActivity : AppCompatActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         refreshStatus()
+        if (requestCode == REQ_PERMS &&
+            permissions.contains(TermuxBridge.PERMISSION) &&
+            !hasTermuxPermission()
+        ) {
+            // Android denied it without asking (or the user refused): send them to the app settings.
+            AlertDialog.Builder(this)
+                .setTitle(R.string.perm_fix_title)
+                .setMessage(R.string.perm_fix_message)
+                .setPositiveButton(R.string.btn_open_settings) { _, _ ->
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                }
+                .setNegativeButton(R.string.btn_close, null)
+                .show()
+        }
     }
 
     // ---------------------------------------------------------------- permissions

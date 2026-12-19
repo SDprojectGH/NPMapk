@@ -16,6 +16,9 @@
     <string name="setup_title">Termux setup</string>
     <string name="setup_copied">Command copied. Open Termux, paste it, press Enter and allow storage access. Then come back here.</string>
     <string name="btn_close">Close</string>
+    <string name="btn_open_settings">Open app settings</string>
+    <string name="perm_fix_title">Permission needed</string>
+    <string name="perm_fix_message">Android did not grant the permission to run commands in Termux.\n\n1. Tap Open app settings.\n2. Go to Permissions, then Additional permissions.\n3. Allow Run commands in Termux environment.\n\nIf that item is not listed, Termux was installed after this app. Uninstall this app and install it again (keep Termux installed).</string>
 
     <string name="step_zip">2. Project ZIP</string>
     <string name="zip_none">No ZIP selected</string>
