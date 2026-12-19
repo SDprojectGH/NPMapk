@@ -93,6 +93,23 @@
             android:layout_marginTop="8dp"
             android:text="@string/btn_pick_zip" />
 
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/zipPathLayout"
+            style="?attr/textInputOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/hint_zip_path">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/zipPath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="start"
+                android:inputType="textUri"
+                android:textDirection="ltr" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- 3. output -->
         <TextView
             android:layout_width="match_parent"
@@ -128,10 +145,18 @@
 
         <!-- start -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStart"
+            android:id="@+id/btnSimple"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:text="@string/btn_simple" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStart"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:text="@string/btn_start" />
 
         <com.google.android.material.button.MaterialButton

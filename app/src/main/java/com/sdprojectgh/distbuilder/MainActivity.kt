@@ -74,6 +74,8 @@ class MainActivity : AppCompatActivity() {
         b.btnPickFolder.setOnClickListener { pickFolder.launch(null) }
         b.btnStart.setOnClickListener { startBuild() }
         b.btnManual.setOnClickListener { startManual() }
+        b.btnSimple.setOnClickListener { startSimple() }
+        b.zipPath.setText(prefs.getString("zipPath", ""))
 
         b.tvStatus.setText(R.string.status_idle)
     }
@@ -178,7 +180,8 @@ class MainActivity : AppCompatActivity() {
         b.tvStorage.text = mark(storage) + getString(if (storage) R.string.storage_ok else R.string.storage_missing)
 
         val zipName = prefs.getString("zipName", null)
-        if (zipName != null && zipFile.exists() && zipFile.length() > 0) {
+        val hasPath = !b.zipPath.text.isNullOrBlank()
+        if (zipName != null && (hasPath || (zipFile.exists() && zipFile.length() > 0))) {
             b.tvZipName.text = getString(R.string.zip_selected, zipName)
         } else {
             b.tvZipName.setText(R.string.zip_none)
@@ -200,6 +203,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun importZip(uri: Uri) {
+        val displayName = queryName(uri) ?: "project.zip"
+        val path = uriToPath(uri)
+        if (path != null) {
+            b.zipPath.setText(path)
+            prefs.edit().putString("zipPath", path).apply()
+        }
+        if (!hasStorageAccess()) {
+            // No permission needed for the simple mode: only the path matters.
+            prefs.edit().putString("zipName", displayName).apply()
+            b.tvZipName.text = getString(R.string.zip_selected, displayName)
+            if (path == null) toast(getString(R.string.err_zip_path))
+            return
+        }
         b.tvZipName.setText(R.string.zip_importing)
         Thread {
             try {
@@ -225,6 +241,31 @@ class MainActivity : AppCompatActivity() {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
+
+    /** Converts a picked file into a real path Termux can read, when the provider allows it. */
+    private fun uriToPath(uri: Uri): String? = try {
+        val docId = DocumentsContract.getDocumentId(uri)
+        when (uri.authority) {
+            "com.android.externalstorage.documents" -> {
+                val parts = docId.split(":", limit = 2)
+                if (parts.size < 2) {
+                    null
+                } else {
+                    val base = if (parts[0] == "primary") {
+                        Environment.getExternalStorageDirectory().absolutePath
+                    } else {
+                        "/storage/${parts[0]}"
+                    }
+                    "$base/${parts[1]}"
+                }
+            }
+            "com.android.providers.downloads.documents" ->
+                if (docId.startsWith("raw:")) docId.removePrefix("raw:") else null
+            else -> null
+        }
+    } catch (e: Exception) {
+        null
+    }
 
     /** Converts a folder picked with the system picker into a real path Termux can use. */
     private fun treeUriToPath(uri: Uri): String? {
@@ -287,6 +328,43 @@ class MainActivity : AppCompatActivity() {
         b.tvStatus.setText(R.string.status_waiting)
         handler.removeCallbacks(poller)
         handler.post(poller)
+    }
+
+    /**
+     * Needs no permission at all: the whole script is packed into one command that the user
+     * pastes into Termux. Termux reads the ZIP and writes dist itself and shows the progress.
+     */
+    private fun startSimple() {
+        val zip = b.zipPath.text?.toString()?.trim().orEmpty()
+        if (!zip.startsWith("/")) {
+            toast(getString(R.string.err_need_zip_path))
+            return
+        }
+        val out = b.outputPath.text?.toString()?.trim().orEmpty().trimEnd('/')
+        if (!out.startsWith("/")) {
+            toast(getString(R.string.err_need_output))
+            return
+        }
+        prefs.edit().putString("out", out).putString("zipPath", zip).apply()
+
+        val script = assets.open("build_simple.sh").bufferedReader().use { it.readText() }
+            .replace("__ZIP__", shellQuote(zip))
+            .replace("__OUT__", shellQuote(out))
+        val encoded = android.util.Base64.encodeToString(
+            script.toByteArray(Charsets.UTF_8),
+            android.util.Base64.NO_WRAP
+        )
+        val command = "echo '$encoded' | base64 -d > ~/rdb-build.sh && bash ~/rdb-build.sh"
+
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("termux-run", command))
+        b.tvStatus.setText(R.string.status_simple)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.simple_title)
+            .setMessage(getString(R.string.simple_copied, "$out/dist"))
+            .setPositiveButton(R.string.btn_close, null)
+            .show()
     }
 
     /** Fallback that needs no Termux permission: the user pastes one command into Termux. */

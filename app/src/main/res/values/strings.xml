@@ -31,6 +31,13 @@
     <string name="btn_pick_folder">Browse…</string>
 
     <string name="btn_start">Install prerequisites &amp; build</string>
+    <string name="btn_simple">Start (no permissions needed)</string>
+    <string name="hint_zip_path">ZIP file path (filled in automatically)</string>
+    <string name="simple_title">Run in Termux</string>
+    <string name="simple_copied">Command copied. Open Termux, paste it and press Enter. The progress is shown in Termux. When it says DONE, dist is in:\n%1$s</string>
+    <string name="status_simple">Run the copied command in Termux. Progress is shown there.</string>
+    <string name="err_zip_path">The path of this file could not be detected. Pick the ZIP from Internal storage (for example the Download folder) or type its path.</string>
+    <string name="err_need_zip_path">Choose a ZIP or type its full path (starting with /).</string>
     <string name="btn_manual">Manual mode (no Termux permission needed)</string>
     <string name="manual_title">Run in Termux</string>
     <string name="manual_copied">Command copied. Open Termux, paste it and press Enter. Then come back here to watch the progress.</string>

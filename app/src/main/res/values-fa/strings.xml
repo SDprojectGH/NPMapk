@@ -31,6 +31,13 @@
     <string name="btn_pick_folder">انتخاب پوشه…</string>
 
     <string name="btn_start">نصب پیش‌نیازها و ساخت</string>
+    <string name="btn_simple">شروع (بدون نیاز به هیچ مجوزی)</string>
+    <string name="hint_zip_path">مسیر فایل ZIP (خودکار پر می‌شود)</string>
+    <string name="simple_title">اجرا در Termux</string>
+    <string name="simple_copied">دستور کپی شد. Termux را باز کنید، Paste کنید و Enter بزنید. پیشرفت در خود Termux نمایش داده می‌شود. وقتی DONE نوشت، پوشه dist اینجاست:\n%1$s</string>
+    <string name="status_simple">دستور کپی‌شده را در Termux اجرا کنید. پیشرفت همان‌جا نمایش داده می‌شود.</string>
+    <string name="err_zip_path">مسیر این فایل شناسایی نشد. ZIP را از حافظه داخلی (مثلاً پوشه Download) انتخاب کنید یا مسیرش را تایپ کنید.</string>
+    <string name="err_need_zip_path">یک ZIP انتخاب کنید یا مسیر کامل آن را بنویسید (با / شروع می‌شود).</string>
     <string name="btn_manual">حالت دستی (بدون نیاز به مجوز Termux)</string>
     <string name="manual_title">اجرا در Termux</string>
     <string name="manual_copied">دستور کپی شد. Termux را باز کنید، Paste کنید و Enter بزنید. بعد برگردید اینجا تا پیشرفت را ببینید.</string>
