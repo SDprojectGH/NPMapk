@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سازنده dist ری‌اکت</string>
+    <string name="title">ساخت سایت React روی گوشی</string>
+    <string name="subtitle">یک فایل ZIP از پروژه React / Node.js انتخاب کنید. برنامه پیش‌نیازها را در Termux نصب می‌کند، دستورهای npm i و npm run build را اجرا می‌کند و پوشه dist را در مسیر دلخواه شما ذخیره می‌کند.</string>
+
+    <string name="step_setup">۱. آماده‌سازی</string>
+    <string name="termux_installed">Termux نصب است</string>
+    <string name="termux_missing">Termux نصب نیست (از F-Droid یا GitHub نصب کنید)</string>
+    <string name="perm_termux_ok">مجوز اجرای دستور در Termux: داده شده</string>
+    <string name="perm_termux_missing">مجوز اجرای دستور در Termux: داده نشده</string>
+    <string name="storage_ok">دسترسی به همه فایل‌ها: داده شده</string>
+    <string name="storage_missing">دسترسی به همه فایل‌ها: داده نشده</string>
+    <string name="btn_grant">دادن مجوزها</string>
+    <string name="btn_copy_setup">کپی دستور آماده‌سازی Termux</string>
+    <string name="setup_title">راه‌اندازی Termux</string>
+    <string name="setup_copied">دستور کپی شد. Termux را باز کنید، آن را Paste کنید، Enter بزنید و دسترسی ذخیره‌سازی را تأیید کنید. سپس به اینجا برگردید.</string>
+    <string name="btn_close">بستن</string>
+
+    <string name="step_zip">۲. فایل ZIP پروژه</string>
+    <string name="zip_none">فایلی انتخاب نشده</string>
+    <string name="zip_importing">در حال کپی ZIP…</string>
+    <string name="zip_selected">انتخاب‌شده: %1$s</string>
+    <string name="btn_pick_zip">انتخاب ZIP</string>
+
+    <string name="step_output">۳. پوشه خروجی</string>
+    <string name="hint_output">پوشه‌ای که dist در آن ذخیره شود</string>
+    <string name="btn_pick_folder">انتخاب پوشه…</string>
+
+    <string name="btn_start">نصب پیش‌نیازها و ساخت</string>
+    <string name="log_title">گزارش</string>
+
+    <string name="status_idle">آماده.</string>
+    <string name="status_waiting">در انتظار شروع اسکریپت توسط Termux…</string>
+    <string name="status_running">در حال ساخت… اجرای اول ممکن است چند دقیقه طول بکشد.</string>
+    <string name="status_success">تمام شد. پوشه dist در این مسیر ذخیره شد:\n%1$s</string>
+    <string name="status_failed">ساخت ناموفق بود (کد %1$s). گزارش را در پایین ببینید.</string>
+    <string name="status_stuck">Termux اسکریپت را شروع نکرد. دستور آماده‌سازی را در Termux اجرا کنید (دکمه بالا) و دوباره تلاش کنید.</string>
+
+    <string name="err_need_termux">Termux نصب نیست. آن را از F-Droid یا GitHub نصب کنید (نسخه Play Store کار نمی‌کند) و برگردید.</string>
+    <string name="err_need_permissions">ابتدا مجوزهای لازم را بدهید.</string>
+    <string name="err_need_zip">ابتدا فایل ZIP پروژه را انتخاب کنید.</string>
+    <string name="err_need_output">مسیر پوشه خروجی را وارد یا انتخاب کنید.</string>
+    <string name="err_zip_copy">خواندن ZIP ممکن نشد: %1$s</string>
+    <string name="err_security">Termux دستور را رد کرد. دستور آماده‌سازی را در Termux اجرا کنید (دکمه کپی)، Termux را کامل ببندید، یک بار باز کنید و دوباره تلاش کنید.</string>
+    <string name="err_start">شروع Termux ممکن نشد: %1$s</string>
+</resources>
