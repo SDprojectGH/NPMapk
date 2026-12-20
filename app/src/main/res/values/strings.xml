@@ -4,12 +4,12 @@
     <string name="title">Build React sites on your phone</string>
     <string name="subtitle">Everything runs inside this app: Node.js and npm are built in. No Termux and no special permissions. You only need internet for npm i.</string>
 
-    <string name="step_zip">1. Project ZIP</string>
+    <string name="step_zip">Project ZIP</string>
     <string name="zip_none">No ZIP selected</string>
     <string name="zip_selected">Selected: %1$s</string>
     <string name="btn_pick_zip">Choose ZIP</string>
 
-    <string name="step_output">2. Output folder</string>
+    <string name="step_output">Output folder</string>
     <string name="out_none">No folder selected</string>
     <string name="out_selected">dist will be saved inside: %1$s</string>
     <string name="btn_pick_folder">Choose folder</string>
@@ -31,4 +31,5 @@
 
     <string name="notif_channel">Build progress</string>
     <string name="notif_running">Building your project…</string>
+    <string name="step_options">Options</string>
 </resources>

@@ -4,12 +4,12 @@
     <string name="title">ساخت سایت React روی گوشی</string>
     <string name="subtitle">همه‌چیز داخل همین اپ اجرا می‌شود: Node.js و npm درون اپ هستند. نه Termux لازم است و نه مجوز خاصی. فقط برای npm i به اینترنت نیاز دارید.</string>
 
-    <string name="step_zip">۱. فایل ZIP پروژه</string>
+    <string name="step_zip">فایل ZIP پروژه</string>
     <string name="zip_none">فایلی انتخاب نشده</string>
     <string name="zip_selected">انتخاب‌شده: %1$s</string>
     <string name="btn_pick_zip">انتخاب ZIP</string>
 
-    <string name="step_output">۲. پوشه خروجی</string>
+    <string name="step_output">پوشه خروجی</string>
     <string name="out_none">پوشه‌ای انتخاب نشده</string>
     <string name="out_selected">پوشه dist داخل این مسیر ذخیره می‌شود: %1$s</string>
     <string name="btn_pick_folder">انتخاب پوشه</string>
@@ -31,4 +31,5 @@
 
     <string name="notif_channel">پیشرفت ساخت</string>
     <string name="notif_running">در حال ساخت پروژه…</string>
+    <string name="step_options">تنظیمات</string>
 </resources>
