@@ -1,6 +1,10 @@
 package com.sdprojectgh.distbuilder
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -62,6 +66,16 @@ class MainActivity : AppCompatActivity() {
         b.btnPickFolder.setOnClickListener { pickFolder.launch(null) }
         b.btnStart.setOnClickListener { start() }
         b.btnStop.setOnClickListener { BuildState.cancel() }
+
+        b.tvTitle.post {
+            val w = b.tvTitle.paint.measureText(b.tvTitle.text.toString().substringBefore('\n')).coerceAtLeast(1f)
+            b.tvTitle.paint.shader = LinearGradient(
+                0f, 0f, w, 0f,
+                intArrayOf(Color.parseColor("#FFFFFF"), Color.parseColor("#B9B0FF"), Color.parseColor("#7DE8F5")),
+                null, Shader.TileMode.CLAMP
+            )
+            b.tvTitle.invalidate()
+        }
 
         renderInputs()
     }
@@ -131,7 +145,41 @@ class MainActivity : AppCompatActivity() {
             Phase.SUCCESS -> getString(R.string.status_success, BuildState.result)
             Phase.FAILED -> getString(R.string.status_failed, BuildState.result)
         }
-        val text = BuildState.logText().takeLast(30_000)
+        val c = { id: Int -> ContextCompat.getColor(this, id) }
+        b.statusDot.backgroundTintList = ColorStateList.valueOf(
+            when (phase) {
+                Phase.IDLE -> c(R.color.idle)
+                Phase.RUNNING -> c(R.color.accent2)
+                Phase.SUCCESS -> c(R.color.ok)
+                Phase.FAILED -> c(R.color.err)
+            }
+        )
+        val full = BuildState.logText()
+        val stage = when (phase) {
+            Phase.IDLE -> -1
+            Phase.SUCCESS -> 4
+            else -> when {
+                full.contains("==> Saving dist") -> 3
+                full.contains("==> npm run build") -> 2
+                full.contains("==> npm i") -> 1
+                else -> 0
+            }
+        }
+        val segs = listOf(b.seg0, b.seg1, b.seg2, b.seg3)
+        val lbls = listOf(b.lbl0, b.lbl1, b.lbl2, b.lbl3)
+        for (i in 0 until 4) {
+            val color = when {
+                phase == Phase.FAILED && i == stage -> c(R.color.err)
+                i < stage -> c(R.color.ok)
+                i == stage -> c(R.color.accent2)
+                else -> 0x22FFFFFF
+            }
+            segs[i].backgroundTintList = ColorStateList.valueOf(color)
+            lbls[i].setTextColor(if (i <= stage) c(R.color.text_main) else c(R.color.text_muted))
+            segs[i].alpha = if (i == stage && phase == Phase.RUNNING) 0.75f else 1f
+        }
+        b.btnStart.alpha = if (running) 0.5f else 1f
+        val text = full.takeLast(30_000)
         if (text != b.logText.text.toString()) {
             b.logText.text = text
             if (running) b.scroll.post { b.scroll.fullScroll(View.FOCUS_DOWN) }

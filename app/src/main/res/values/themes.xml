@@ -1,28 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DistBuilder" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand</item>
-        <item name="colorOnPrimary">@color/brand_on</item>
-        <item name="colorPrimaryContainer">@color/brand_container</item>
-        <item name="colorOnPrimaryContainer">@color/brand_on_container</item>
-        <item name="colorSecondaryContainer">@color/brand_container</item>
-        <item name="colorOnSecondaryContainer">@color/brand_on_container</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
-        <item name="shapeAppearanceMediumComponent">@style/Shape.Rounded</item>
+    <style name="Theme.DistBuilder" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent1</item>
+        <item name="colorOnPrimary">#12102E</item>
+        <item name="colorSecondary">@color/accent2</item>
+        <item name="colorSurface">#14141F</item>
+        <item name="colorOnSurface">@color/text_main</item>
+        <item name="colorOnSurfaceVariant">@color/text_muted</item>
+        <item name="colorOutline">@color/glass_stroke</item>
+        <item name="android:windowBackground">@drawable/bg_screen</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/text_main</item>
+        <item name="android:textColorSecondary">@color/text_muted</item>
     </style>
-    <style name="Shape.Rounded" parent="ShapeAppearance.Material3.MediumComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
-    </style>
-    <style name="Card.Section" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/surface</item>
-        <item name="cardCornerRadius">20dp</item>
+    <style name="Glass" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/glass</item>
+        <item name="cardCornerRadius">24dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/outline_soft</item>
+        <item name="strokeColor">@color/glass_stroke</item>
         <item name="strokeWidth">1dp</item>
-        <item name="contentPadding">16dp</item>
+        <item name="android:clickable">false</item>
     </style>
 </resources>

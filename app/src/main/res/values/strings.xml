@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">React Dist Builder</string>
-    <string name="title">Build React sites on your phone</string>
+    <string name="title">Build React sites\non your phone</string>
     <string name="subtitle">Everything runs inside this app: Node.js and npm are built in. No Termux and no special permissions. You only need internet for npm i.</string>
 
     <string name="step_zip">Project ZIP</string>
@@ -32,4 +32,9 @@
     <string name="notif_channel">Build progress</string>
     <string name="notif_running">Building your project…</string>
     <string name="step_options">Options</string>
+    <string name="badge">NODE 24 · NPM · OFFLINE-READY</string>
+    <string name="stage0">Prepare</string>
+    <string name="stage1">Install</string>
+    <string name="stage2">Build</string>
+    <string name="stage3">Save</string>
 </resources>

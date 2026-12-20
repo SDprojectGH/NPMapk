@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">سازنده dist ری‌اکت</string>
-    <string name="title">ساخت سایت React روی گوشی</string>
+    <string name="title">ساخت سایت React\nروی گوشی</string>
     <string name="subtitle">همه‌چیز داخل همین اپ اجرا می‌شود: Node.js و npm درون اپ هستند. نه Termux لازم است و نه مجوز خاصی. فقط برای npm i به اینترنت نیاز دارید.</string>
 
     <string name="step_zip">فایل ZIP پروژه</string>
@@ -32,4 +32,9 @@
     <string name="notif_channel">پیشرفت ساخت</string>
     <string name="notif_running">در حال ساخت پروژه…</string>
     <string name="step_options">تنظیمات</string>
+    <string name="badge">NODE 24 · NPM · بدون ترموکس</string>
+    <string name="stage0">آماده‌سازی</string>
+    <string name="stage1">نصب</string>
+    <string name="stage2">ساخت</string>
+    <string name="stage3">ذخیره</string>
 </resources>

@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#3F51B5</color>
-    <color name="brand">#5B5BD6</color>
-    <color name="brand_on">#FFFFFF</color>
-    <color name="brand_container">#E4E3FF</color>
-    <color name="brand_on_container">#16136B</color>
-    <color name="bg">#F6F5FB</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="outline_soft">#E3E1EC</color>
-    <color name="log_bg">#14141C</color>
-    <color name="log_fg">#D9D9E3</color>
+    <color name="bg_top">#0B0B16</color>
+    <color name="bg_bottom">#1B1040</color>
+    <color name="accent1">#8B7CFF</color>
+    <color name="accent2">#22D3EE</color>
+    <color name="accent3">#F472B6</color>
+    <color name="glass">#14FFFFFF</color>
+    <color name="glass_stroke">#26FFFFFF</color>
+    <color name="text_main">#F4F4FA</color>
+    <color name="text_muted">#A7A7BD</color>
+    <color name="ok">#34D399</color>
+    <color name="err">#FB7185</color>
+    <color name="idle">#6B6B80</color>
+    <color name="log_bg">#99000000</color>
+    <color name="log_fg">#CFCFE0</color>
 </resources>
