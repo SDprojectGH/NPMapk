@@ -11,7 +11,6 @@ permissions:
   contents: write
 
 env:
-  NODEJS_MOBILE_VERSION: "18.20.4"
   NPM_VERSION: "10.8.3"
 
 jobs:
@@ -28,29 +27,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Download Node.js for Android (nodejs-mobile)
+      - name: Bundle Node.js for Android (full ICU)
         run: |
           set -e
-          curl -fL --retry 3 -o nodejs-mobile.zip \
-            "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v${NODEJS_MOBILE_VERSION}/nodejs-mobile-v${NODEJS_MOBILE_VERSION}-android.zip"
-          unzip -q nodejs-mobile.zip -d nodejs-mobile
-          mkdir -p app/src/main/jniLibs/arm64-v8a
-          cp nodejs-mobile/bin/arm64-v8a/libnode.so app/src/main/jniLibs/arm64-v8a/libnode.so
-
-      - name: Build the node launcher and add native libraries
-        run: |
-          set -e
-          NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-$ANDROID_NDK_ROOT}}"
-          echo "Using NDK: $NDK"
-          TOOLS="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
-          JNI=app/src/main/jniLibs/arm64-v8a
-          "$TOOLS/bin/aarch64-linux-android24-clang" -O2 -fPIE -pie \
-            -o "$JNI/libnodew.so" launcher/nodew.c \
-            -L"$JNI" -lnode
-          cp "$TOOLS/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" "$JNI/"
-          "$TOOLS/bin/llvm-strip" --strip-debug "$JNI/libnode.so"
-          readelf -d "$JNI/libnodew.so" | grep -E "NEEDED|Type" || true
-          ls -la "$JNI"
+          mkdir -p app/src/main/assets
+          python3 tools/build_runtime.py app/src/main/assets/runtime.zip
 
       - name: Bundle npm
         run: |

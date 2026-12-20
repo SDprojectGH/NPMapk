@@ -8,6 +8,6 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Filled in by the GitHub Action (Node.js for Android, launcher, bundled npm)
-app/src/main/jniLibs/
+# Filled in by the GitHub Action (Node.js runtime, bundled npm)
 app/src/main/assets/npm.zip
+app/src/main/assets/runtime.zip

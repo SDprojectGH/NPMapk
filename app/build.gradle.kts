@@ -16,17 +16,6 @@ android {
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
 
-        ndk {
-            // nodejs-mobile ships Node.js for 64-bit ARM phones, which is what almost every phone is.
-            abiFilters += "arm64-v8a"
-        }
-    }
-
-    packaging {
-        jniLibs {
-            // Extract the libraries on install so libnodew.so can be executed from disk.
-            useLegacyPackaging = true
-        }
     }
 
     lint {

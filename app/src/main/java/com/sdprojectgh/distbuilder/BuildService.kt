@@ -150,7 +150,7 @@ class BuildService : Service() {
             """,
             "tailwind" to """
                 try{require('@tailwindcss/oxide');console.log('tailwind oxide: OK')}
-                catch(e){console.log('tailwind oxide: '+e.message.split('\n')[0])}
+                catch(e){let m=e.message.split('\n')[0],c=e.cause;while(c){m+=' <- '+String(c.message||c).split('\n')[0];c=c.cause}console.log('tailwind oxide: '+m)}
             """,
             "lightningcss" to """
                 try{require('lightningcss');console.log('lightningcss: OK')}

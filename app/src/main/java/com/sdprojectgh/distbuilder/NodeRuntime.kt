@@ -10,13 +10,14 @@ import java.util.zip.ZipInputStream
 /**
  * Runs the Node.js and npm that are bundled inside this app.
  *
- * - libnodew.so (packaged with the native libraries) starts libnode.so, so it behaves like `node`.
+ * - Node.js (full ICU build, with its libraries) is shipped as assets/runtime.zip and unpacked once.
  * - npm is shipped as assets/npm.zip and unpacked once into the app's private storage.
  */
 class NodeRuntime(private val ctx: Context) {
 
-    private val nativeDir: String = ctx.applicationInfo.nativeLibraryDir
-    val nodeExec = File(nativeDir, "libnodew.so")
+    private val rtDir = File(ctx.filesDir, "rt")
+    private val rtLib = File(rtDir, "lib")
+    val nodeExec = File(rtDir, "bin/node")
 
     private val binDir = File(ctx.filesDir, "bin")
     private val nodeLink = File(binDir, "node")
@@ -32,16 +33,27 @@ class NodeRuntime(private val ctx: Context) {
     var registry: String? = null
 
     fun prepare(log: (String) -> Unit) {
-        if (!nodeExec.exists()) {
-            throw IOException("Node.js is not included for this phone (missing ${nodeExec.name}). Only 64-bit ARM phones are supported.")
-        }
         binDir.mkdirs()
         homeDir.mkdirs()
         tmpDir.mkdirs()
         npmCache.mkdirs()
         npmGlobal.mkdirs()
 
-        // `node` command for scripts: bin/node -> the launcher (the path changes when the app is updated).
+        val stamp = try {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime.toString()
+        } catch (e: Exception) { "0" }
+        val rtMarker = File(rtDir, ".ready")
+        if (!nodeExec.exists() || !rtMarker.exists() || rtMarker.readText() != stamp) {
+            log("Unpacking Node.js (first run only)...")
+            rtDir.deleteRecursively()
+            rtDir.mkdirs()
+            unzipAsset("runtime.zip", rtDir)
+            nodeExec.setExecutable(true, false)
+            rtMarker.writeText(stamp)
+        }
+        if (!nodeExec.exists()) throw IOException("Node.js could not be unpacked")
+
+        // `node` command for scripts: bin/node -> the real node binary.
         nodeLink.delete()
         Os.symlink(nodeExec.path, nodeLink.path)
 
@@ -68,7 +80,8 @@ class NodeRuntime(private val ctx: Context) {
         env["TEMP"] = tmpDir.path
         env["PATH"] = "${binDir.path}:/system/bin:/system/xbin"
         val oldLd = System.getenv("LD_LIBRARY_PATH")
-        env["LD_LIBRARY_PATH"] = if (oldLd.isNullOrEmpty()) nativeDir else "$nativeDir:$oldLd"
+        env["LD_LIBRARY_PATH"] = if (oldLd.isNullOrEmpty()) rtLib.path else "${rtLib.path}:$oldLd"
+        env.remove("LD_PRELOAD")
         env["SHELL"] = "/system/bin/sh"
         env["NODE_OPTIONS"] = "--max-old-space-size=2048"
         if (caFile.exists()) env["NODE_EXTRA_CA_CERTS"] = caFile.path
