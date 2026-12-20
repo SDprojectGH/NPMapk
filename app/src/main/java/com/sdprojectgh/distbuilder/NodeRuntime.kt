@@ -1,0 +1,170 @@
+package com.sdprojectgh.distbuilder
+
+import android.content.Context
+import android.system.Os
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.zip.ZipInputStream
+
+/**
+ * Runs the Node.js and npm that are bundled inside this app.
+ *
+ * - libnodew.so (packaged with the native libraries) starts libnode.so, so it behaves like `node`.
+ * - npm is shipped as assets/npm.zip and unpacked once into the app's private storage.
+ */
+class NodeRuntime(private val ctx: Context) {
+
+    private val nativeDir: String = ctx.applicationInfo.nativeLibraryDir
+    val nodeExec = File(nativeDir, "libnodew.so")
+
+    private val binDir = File(ctx.filesDir, "bin")
+    private val nodeLink = File(binDir, "node")
+    private val npmDir = File(ctx.filesDir, "npm")
+    val npmCli = File(npmDir, "package/bin/npm-cli.js")
+    private val homeDir = File(ctx.filesDir, "home")
+    private val tmpDir = File(ctx.cacheDir, "tmp")
+    private val npmCache = File(ctx.filesDir, "npm-cache")
+    private val npmGlobal = File(ctx.filesDir, "npm-global")
+    private val caFile = File(ctx.filesDir, "cacert.pem")
+
+    /** Optional npm registry override (for example a mirror). */
+    var registry: String? = null
+
+    fun prepare(log: (String) -> Unit) {
+        if (!nodeExec.exists()) {
+            throw IOException("Node.js is not included for this phone (missing ${nodeExec.name}). Only 64-bit ARM phones are supported.")
+        }
+        binDir.mkdirs()
+        homeDir.mkdirs()
+        tmpDir.mkdirs()
+        npmCache.mkdirs()
+        npmGlobal.mkdirs()
+
+        // `node` command for scripts: bin/node -> the launcher (the path changes when the app is updated).
+        nodeLink.delete()
+        Os.symlink(nodeExec.path, nodeLink.path)
+
+        val marker = File(npmDir, ".ready-${BuildConfigVersion.NPM}")
+        if (!npmCli.exists() || !marker.exists()) {
+            log("Unpacking npm (first run only)...")
+            npmDir.deleteRecursively()
+            npmDir.mkdirs()
+            unzipAsset("npm.zip", npmDir)
+            marker.writeText("ok")
+        }
+        buildCaBundle()
+    }
+
+    /** Runs `node <args>` inside [cwd] and streams the output to [log]. Returns the exit code. */
+    fun run(args: List<String>, cwd: File, log: (String) -> Unit): Int {
+        val pb = ProcessBuilder(listOf(nodeExec.path) + args)
+            .directory(cwd)
+            .redirectErrorStream(true)
+        val env = pb.environment()
+        env["HOME"] = homeDir.path
+        env["TMPDIR"] = tmpDir.path
+        env["TMP"] = tmpDir.path
+        env["TEMP"] = tmpDir.path
+        env["PATH"] = "${binDir.path}:/system/bin:/system/xbin"
+        val oldLd = System.getenv("LD_LIBRARY_PATH")
+        env["LD_LIBRARY_PATH"] = if (oldLd.isNullOrEmpty()) nativeDir else "$nativeDir:$oldLd"
+        env["SHELL"] = "/system/bin/sh"
+        env["NODE_OPTIONS"] = "--max-old-space-size=2048"
+        if (caFile.exists()) env["NODE_EXTRA_CA_CERTS"] = caFile.path
+        env["npm_config_cache"] = npmCache.path
+        env["npm_config_prefix"] = npmGlobal.path
+        env["npm_config_script_shell"] = "/system/bin/sh"
+        env["npm_config_update_notifier"] = "false"
+        env["npm_config_fund"] = "false"
+        env["npm_config_audit"] = "false"
+        env["npm_config_progress"] = "false"
+        registry?.takeIf { it.isNotBlank() }?.let { env["npm_config_registry"] = it.trim() }
+        env["FORCE_COLOR"] = "0"
+        env["NO_COLOR"] = "1"
+        env["TERM"] = "dumb"
+
+        val p = pb.start()
+        BuildState.process = p
+        try {
+            p.inputStream.bufferedReader().useLines { lines ->
+                lines.forEach { log(ANSI.replace(it, "")) }
+            }
+            return p.waitFor()
+        } finally {
+            BuildState.process = null
+        }
+    }
+
+    /**
+     * Android has no /usr/bin/env, so scripts that start with `#!/usr/bin/env node` cannot run.
+     * Point them at this app's node instead.
+     */
+    fun fixShebangs(projectDir: File, log: (String) -> Unit) {
+        val files = File(projectDir, "node_modules/.bin").listFiles() ?: return
+        val seen = HashSet<String>()
+        var fixed = 0
+        for (f in files) {
+            val real = try { f.canonicalFile } catch (e: IOException) { continue }
+            if (!real.isFile || real.length() > 8_000_000 || !seen.add(real.path)) continue
+            val bytes = try { real.readBytes() } catch (e: IOException) { continue }
+            if (bytes.size < 2 || bytes[0] != '#'.code.toByte() || bytes[1] != '!'.code.toByte()) continue
+            val nl = bytes.indexOf('\n'.code.toByte())
+            if (nl < 0) continue
+            val first = String(bytes, 0, nl, Charsets.UTF_8).trimEnd('\r')
+            val m = SHEBANG.matchEntire(first) ?: continue
+            val newFirst = "#!${nodeLink.path}${m.groupValues[1]}"
+            try {
+                real.writeBytes(newFirst.toByteArray(Charsets.UTF_8) + bytes.copyOfRange(nl, bytes.size))
+                fixed++
+            } catch (e: IOException) {
+                log("Could not patch ${real.name}: ${e.message}")
+            }
+        }
+        if (fixed > 0) log("Patched $fixed command script(s) to use this app's Node.js")
+    }
+
+    private fun unzipAsset(name: String, dest: File) {
+        val destPath = dest.canonicalPath + File.separator
+        ZipInputStream(ctx.assets.open(name).buffered()).use { zin ->
+            var e = zin.nextEntry
+            while (e != null) {
+                val out = File(dest, e.name.replace('\\', '/'))
+                if (!out.canonicalPath.startsWith(destPath)) throw IOException("Unsafe path in $name: ${e.name}")
+                if (e.isDirectory) {
+                    out.mkdirs()
+                } else {
+                    out.parentFile?.mkdirs()
+                    FileOutputStream(out).use { zin.copyTo(it) }
+                }
+                zin.closeEntry()
+                e = zin.nextEntry
+            }
+        }
+    }
+
+    /** Collects the phone's trusted certificates so npm also works behind custom CAs. */
+    private fun buildCaBundle() {
+        try {
+            val pem = Regex("-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\\s]+-----END CERTIFICATE-----")
+            val sb = StringBuilder()
+            for (dir in listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")) {
+                File(dir).listFiles()?.forEach { f ->
+                    runCatching { pem.findAll(f.readText()).forEach { sb.append(it.value).append('\n') } }
+                }
+            }
+            if (sb.isNotEmpty()) caFile.writeText(sb.toString()) else caFile.delete()
+        } catch (e: Exception) {
+            caFile.delete()
+        }
+    }
+
+    private object BuildConfigVersion {
+        const val NPM = "10.8.3"
+    }
+
+    companion object {
+        private val ANSI = Regex("\u001B\\[[;?0-9]*[A-Za-z]")
+        private val SHEBANG = Regex("^#!\\s*/usr/bin/env\\s+(?:-S\\s+)?node((?:\\s+.*)?)$")
+    }
+}

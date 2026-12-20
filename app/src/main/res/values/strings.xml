@@ -2,60 +2,32 @@
 <resources>
     <string name="app_name">React Dist Builder</string>
     <string name="title">Build React sites on your phone</string>
-    <string name="subtitle">Pick a ZIP of a React / Node.js project. The app installs the prerequisites in Termux, runs npm i and npm run build, and saves the dist folder where you choose.</string>
+    <string name="subtitle">Everything runs inside this app: Node.js and npm are built in. No Termux and no special permissions. You only need internet for npm i.</string>
 
-    <string name="step_setup">1. Prepare</string>
-    <string name="termux_installed">Termux is installed</string>
-    <string name="termux_missing">Termux is not installed (get it from F-Droid or GitHub)</string>
-    <string name="perm_termux_ok">Permission to run commands in Termux: granted</string>
-    <string name="perm_termux_missing">Permission to run commands in Termux: not granted</string>
-    <string name="storage_ok">All-files access: granted</string>
-    <string name="storage_missing">All-files access: not granted</string>
-    <string name="btn_grant">Grant permissions</string>
-    <string name="btn_copy_setup">Copy Termux setup command</string>
-    <string name="setup_title">Termux setup</string>
-    <string name="setup_copied">Command copied. Open Termux, paste it, press Enter and allow storage access. Then come back here.</string>
-    <string name="btn_close">Close</string>
-    <string name="btn_open_settings">Open app settings</string>
-    <string name="perm_fix_title">Permission needed</string>
-    <string name="perm_fix_message">Android did not grant the permission to run commands in Termux.\n\n1. Tap Open app settings.\n2. Go to Permissions, then Additional permissions.\n3. Allow Run commands in Termux environment.\n\nIf that item is not listed, Termux was installed after this app. Uninstall this app and install it again (keep Termux installed).</string>
-
-    <string name="step_zip">2. Project ZIP</string>
+    <string name="step_zip">1. Project ZIP</string>
     <string name="zip_none">No ZIP selected</string>
-    <string name="zip_importing">Copying ZIP…</string>
     <string name="zip_selected">Selected: %1$s</string>
     <string name="btn_pick_zip">Choose ZIP</string>
 
-    <string name="step_output">3. Output folder</string>
-    <string name="hint_output">Folder where dist will be saved</string>
-    <string name="btn_pick_folder">Browse…</string>
+    <string name="step_output">2. Output folder</string>
+    <string name="out_none">No folder selected</string>
+    <string name="out_selected">dist will be saved inside: %1$s</string>
+    <string name="btn_pick_folder">Choose folder</string>
+    <string name="hint_registry">npm registry (optional, for example a mirror)</string>
 
-    <string name="btn_start">Install prerequisites &amp; build</string>
-    <string name="btn_simple">Start (no permissions needed)</string>
-    <string name="hint_zip_path">ZIP file path (filled in automatically)</string>
-    <string name="simple_title">Run in Termux</string>
-    <string name="simple_copied">Command copied. Open Termux, paste it and press Enter. The progress is shown in Termux. When it says DONE, dist is in:\n%1$s</string>
-    <string name="status_simple">Run the copied command in Termux. Progress is shown there.</string>
-    <string name="err_zip_path">The path of this file could not be detected. Pick the ZIP from Internal storage (for example the Download folder) or type its path.</string>
-    <string name="err_need_zip_path">Choose a ZIP or type its full path (starting with /).</string>
-    <string name="btn_manual">Manual mode (no Termux permission needed)</string>
-    <string name="manual_title">Run in Termux</string>
-    <string name="manual_copied">Command copied. Open Termux, paste it and press Enter. Then come back here to watch the progress.</string>
-    <string name="status_manual_wait">Waiting for you to run the copied command in Termux…</string>
+    <string name="btn_start">Run npm i and npm run build</string>
+    <string name="btn_stop">Stop</string>
     <string name="log_title">Log</string>
 
     <string name="status_idle">Ready.</string>
-    <string name="status_waiting">Waiting for Termux to start the script…</string>
-    <string name="status_running">Building… the first run can take several minutes.</string>
-    <string name="status_success">Done. dist was saved to:\n%1$s</string>
-    <string name="status_failed">Build failed (code %1$s). See the log below.</string>
-    <string name="status_stuck">Termux has not started the script. Run the setup command in Termux (button above), then try again.</string>
+    <string name="status_running">Working… the first run can take several minutes.</string>
+    <string name="status_success">Done. The dist folder was saved to: %1$s</string>
+    <string name="status_failed">Failed: %1$s. See the log below.</string>
 
-    <string name="err_need_termux">Termux is not installed. Install it from F-Droid or GitHub (the Play Store version does not work), then come back.</string>
-    <string name="err_need_permissions">Please grant the missing permissions first.</string>
     <string name="err_need_zip">Choose a project ZIP first.</string>
-    <string name="err_need_output">Enter or choose an output folder.</string>
-    <string name="err_zip_copy">Could not read the ZIP: %1$s</string>
-    <string name="err_security">Termux refused the command. Run the setup command in Termux (copy button), close Termux completely, open it once, and try again.</string>
-    <string name="err_start">Could not start Termux: %1$s</string>
+    <string name="err_need_output">Choose an output folder first.</string>
+    <string name="err_abi">This phone is not supported. A 64-bit ARM phone is required.</string>
+
+    <string name="notif_channel">Build progress</string>
+    <string name="notif_running">Building your project…</string>
 </resources>

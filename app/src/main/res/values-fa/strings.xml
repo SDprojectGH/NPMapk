@@ -2,60 +2,32 @@
 <resources>
     <string name="app_name">سازنده dist ری‌اکت</string>
     <string name="title">ساخت سایت React روی گوشی</string>
-    <string name="subtitle">یک فایل ZIP از پروژه React / Node.js انتخاب کنید. برنامه پیش‌نیازها را در Termux نصب می‌کند، دستورهای npm i و npm run build را اجرا می‌کند و پوشه dist را در مسیر دلخواه شما ذخیره می‌کند.</string>
+    <string name="subtitle">همه‌چیز داخل همین اپ اجرا می‌شود: Node.js و npm درون اپ هستند. نه Termux لازم است و نه مجوز خاصی. فقط برای npm i به اینترنت نیاز دارید.</string>
 
-    <string name="step_setup">۱. آماده‌سازی</string>
-    <string name="termux_installed">Termux نصب است</string>
-    <string name="termux_missing">Termux نصب نیست (از F-Droid یا GitHub نصب کنید)</string>
-    <string name="perm_termux_ok">مجوز اجرای دستور در Termux: داده شده</string>
-    <string name="perm_termux_missing">مجوز اجرای دستور در Termux: داده نشده</string>
-    <string name="storage_ok">دسترسی به همه فایل‌ها: داده شده</string>
-    <string name="storage_missing">دسترسی به همه فایل‌ها: داده نشده</string>
-    <string name="btn_grant">دادن مجوزها</string>
-    <string name="btn_copy_setup">کپی دستور آماده‌سازی Termux</string>
-    <string name="setup_title">راه‌اندازی Termux</string>
-    <string name="setup_copied">دستور کپی شد. Termux را باز کنید، آن را Paste کنید، Enter بزنید و دسترسی ذخیره‌سازی را تأیید کنید. سپس به اینجا برگردید.</string>
-    <string name="btn_close">بستن</string>
-    <string name="btn_open_settings">باز کردن تنظیمات اپ</string>
-    <string name="perm_fix_title">مجوز لازم است</string>
-    <string name="perm_fix_message">اندروید مجوز اجرای دستور در Termux را نداد.\n\n۱. روی باز کردن تنظیمات اپ بزنید.\n۲. به Permissions و بعد Additional permissions بروید.\n۳. گزینه Run commands in Termux environment را روی Allow بگذارید.\n\nاگر این گزینه در لیست نیست، یعنی Termux را بعد از این اپ نصب کرده‌اید. این اپ را حذف و دوباره نصب کنید (Termux نصب بماند).</string>
-
-    <string name="step_zip">۲. فایل ZIP پروژه</string>
+    <string name="step_zip">۱. فایل ZIP پروژه</string>
     <string name="zip_none">فایلی انتخاب نشده</string>
-    <string name="zip_importing">در حال کپی ZIP…</string>
     <string name="zip_selected">انتخاب‌شده: %1$s</string>
     <string name="btn_pick_zip">انتخاب ZIP</string>
 
-    <string name="step_output">۳. پوشه خروجی</string>
-    <string name="hint_output">پوشه‌ای که dist در آن ذخیره شود</string>
-    <string name="btn_pick_folder">انتخاب پوشه…</string>
+    <string name="step_output">۲. پوشه خروجی</string>
+    <string name="out_none">پوشه‌ای انتخاب نشده</string>
+    <string name="out_selected">پوشه dist داخل این مسیر ذخیره می‌شود: %1$s</string>
+    <string name="btn_pick_folder">انتخاب پوشه</string>
+    <string name="hint_registry">رجیستری npm (اختیاری، مثلاً یک میرور)</string>
 
-    <string name="btn_start">نصب پیش‌نیازها و ساخت</string>
-    <string name="btn_simple">شروع (بدون نیاز به هیچ مجوزی)</string>
-    <string name="hint_zip_path">مسیر فایل ZIP (خودکار پر می‌شود)</string>
-    <string name="simple_title">اجرا در Termux</string>
-    <string name="simple_copied">دستور کپی شد. Termux را باز کنید، Paste کنید و Enter بزنید. پیشرفت در خود Termux نمایش داده می‌شود. وقتی DONE نوشت، پوشه dist اینجاست:\n%1$s</string>
-    <string name="status_simple">دستور کپی‌شده را در Termux اجرا کنید. پیشرفت همان‌جا نمایش داده می‌شود.</string>
-    <string name="err_zip_path">مسیر این فایل شناسایی نشد. ZIP را از حافظه داخلی (مثلاً پوشه Download) انتخاب کنید یا مسیرش را تایپ کنید.</string>
-    <string name="err_need_zip_path">یک ZIP انتخاب کنید یا مسیر کامل آن را بنویسید (با / شروع می‌شود).</string>
-    <string name="btn_manual">حالت دستی (بدون نیاز به مجوز Termux)</string>
-    <string name="manual_title">اجرا در Termux</string>
-    <string name="manual_copied">دستور کپی شد. Termux را باز کنید، Paste کنید و Enter بزنید. بعد برگردید اینجا تا پیشرفت را ببینید.</string>
-    <string name="status_manual_wait">منتظر اجرای دستور کپی‌شده در Termux هستم…</string>
+    <string name="btn_start">اجرای npm i و npm run build</string>
+    <string name="btn_stop">توقف</string>
     <string name="log_title">گزارش</string>
 
     <string name="status_idle">آماده.</string>
-    <string name="status_waiting">در انتظار شروع اسکریپت توسط Termux…</string>
-    <string name="status_running">در حال ساخت… اجرای اول ممکن است چند دقیقه طول بکشد.</string>
-    <string name="status_success">تمام شد. پوشه dist در این مسیر ذخیره شد:\n%1$s</string>
-    <string name="status_failed">ساخت ناموفق بود (کد %1$s). گزارش را در پایین ببینید.</string>
-    <string name="status_stuck">Termux اسکریپت را شروع نکرد. دستور آماده‌سازی را در Termux اجرا کنید (دکمه بالا) و دوباره تلاش کنید.</string>
+    <string name="status_running">در حال کار… اجرای اول ممکن است چند دقیقه طول بکشد.</string>
+    <string name="status_success">تمام شد. پوشه dist در این مسیر ذخیره شد: %1$s</string>
+    <string name="status_failed">ناموفق: %1$s. گزارش را در پایین ببینید.</string>
 
-    <string name="err_need_termux">Termux نصب نیست. آن را از F-Droid یا GitHub نصب کنید (نسخه Play Store کار نمی‌کند) و برگردید.</string>
-    <string name="err_need_permissions">ابتدا مجوزهای لازم را بدهید.</string>
     <string name="err_need_zip">ابتدا فایل ZIP پروژه را انتخاب کنید.</string>
-    <string name="err_need_output">مسیر پوشه خروجی را وارد یا انتخاب کنید.</string>
-    <string name="err_zip_copy">خواندن ZIP ممکن نشد: %1$s</string>
-    <string name="err_security">Termux دستور را رد کرد. دستور آماده‌سازی را در Termux اجرا کنید (دکمه کپی)، Termux را کامل ببندید، یک بار باز کنید و دوباره تلاش کنید.</string>
-    <string name="err_start">شروع Termux ممکن نشد: %1$s</string>
+    <string name="err_need_output">ابتدا پوشه خروجی را انتخاب کنید.</string>
+    <string name="err_abi">این گوشی پشتیبانی نمی‌شود. گوشی ARM ۶۴ بیتی لازم است.</string>
+
+    <string name="notif_channel">پیشرفت ساخت</string>
+    <string name="notif_running">در حال ساخت پروژه…</string>
 </resources>

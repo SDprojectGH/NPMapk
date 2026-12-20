@@ -7,3 +7,7 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Filled in by the GitHub Action (Node.js for Android, launcher, bundled npm)
+app/src/main/jniLibs/
+app/src/main/assets/npm.zip
