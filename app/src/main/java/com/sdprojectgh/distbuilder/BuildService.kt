@@ -31,11 +31,12 @@ class BuildService : Service() {
         if (busy) return START_NOT_STICKY
         busy = true
         val registry = intent.getStringExtra(EXTRA_REGISTRY)
-        Thread { runJob(Uri.parse(zip), Uri.parse(out), registry) }.start()
+        val ignoreLock = intent.getBooleanExtra(EXTRA_IGNORE_LOCK, true)
+        Thread { runJob(Uri.parse(zip), Uri.parse(out), registry, ignoreLock) }.start()
         return START_NOT_STICKY
     }
 
-    private fun runJob(zipUri: Uri, outUri: Uri, registry: String?) {
+    private fun runJob(zipUri: Uri, outUri: Uri, registry: String?, ignoreLock: Boolean) {
         val log: (String) -> Unit = { BuildState.append(it) }
         BuildState.reset()
         val pm = getSystemService(PowerManager::class.java)
@@ -69,6 +70,15 @@ class BuildService : Service() {
                 modules.deleteRecursively()
             }
             File(project, "dist").deleteRecursively()
+            if (ignoreLock) {
+                for (name in listOf("package-lock.json", "npm-shrinkwrap.json")) {
+                    val lock = File(project, name)
+                    if (lock.exists()) {
+                        lock.delete()
+                        log("==> Ignoring $name (so npm picks the packages that fit this phone)")
+                    }
+                }
+            }
 
             log("==> node -v")
             if (node.run(listOf("-v"), project, log) != 0) throw StepFailed("Node.js could not start")
@@ -129,6 +139,11 @@ class BuildService : Service() {
                 try{require('esbuild').transform('let a=1',{}).then(function(r){console.log('esbuild: OK')},function(e){console.log('esbuild: FAILED '+e.message.split('\n')[0])})}
                 catch(e){console.log('esbuild: '+e.message.split('\n')[0])}
             """,
+            "vite" to """
+                import('vite').then(
+                  function(v){console.log('vite import: OK '+v.version)},
+                  function(e){console.log('vite import FAILED: '+String((e&&e.stack)||e).split('\n').slice(0,5).join(' | '))})
+            """,
             "rollup" to """
                 try{require('@rollup/rollup-android-arm64');console.log('rollup native: OK')}
                 catch(e){console.log('rollup native: '+e.message.split('\n')[0])}
@@ -177,6 +192,7 @@ class BuildService : Service() {
         const val EXTRA_ZIP = "zip"
         const val EXTRA_OUT = "out"
         const val EXTRA_REGISTRY = "registry"
+        const val EXTRA_IGNORE_LOCK = "ignoreLock"
         private const val CHANNEL = "build"
         private const val NOTIFICATION_ID = 1
 

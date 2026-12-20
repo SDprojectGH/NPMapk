@@ -15,6 +15,7 @@
     <string name="btn_pick_folder">انتخاب پوشه</string>
     <string name="hint_registry">رجیستری npm (اختیاری، مثلاً یک میرور)</string>
 
+    <string name="opt_ignore_lock">نادیده گرفتن package-lock.json (پیشنهادی: معمولاً پکیج‌های اندروید در آن نیست)</string>
     <string name="btn_start">اجرای npm i و npm run build</string>
     <string name="btn_stop">توقف</string>
     <string name="log_title">گزارش</string>

@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         zipUri = prefs.getString("zipUri", null)?.let { Uri.parse(it) }
         outUri = prefs.getString("outUri", null)?.let { Uri.parse(it) }
         b.registry.setText(prefs.getString("registry", ""))
+        b.ignoreLock.isChecked = prefs.getBoolean("ignoreLock", true)
 
         b.btnPickZip.setOnClickListener { pickZip.launch(arrayOf("*/*")) }
         b.btnPickFolder.setOnClickListener { pickFolder.launch(null) }
@@ -93,7 +94,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val registry = b.registry.text?.toString()?.trim().orEmpty()
-        prefs.edit().putString("registry", registry).apply()
+        val ignoreLock = b.ignoreLock.isChecked
+        prefs.edit().putString("registry", registry).putBoolean("ignoreLock", ignoreLock).apply()
 
         BuildState.reset()
         render()
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
             .putExtra(BuildService.EXTRA_ZIP, zip.toString())
             .putExtra(BuildService.EXTRA_OUT, out.toString())
             .putExtra(BuildService.EXTRA_REGISTRY, registry)
+            .putExtra(BuildService.EXTRA_IGNORE_LOCK, ignoreLock)
         ContextCompat.startForegroundService(this, intent)
     }
 
