@@ -46,6 +46,13 @@ class BuildService : Service() {
             val node = NodeRuntime(this)
             node.registry = registry
 
+            val mem = android.app.ActivityManager.MemoryInfo()
+            getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mem)
+            log(
+                "Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, " +
+                    "Android ${android.os.Build.VERSION.RELEASE}, " +
+                    "RAM ${mem.totalMem / 1048576} MB (free ${mem.availMem / 1048576} MB)"
+            )
             log("==> Preparing Node.js and npm")
             node.prepare(log)
 
@@ -69,12 +76,20 @@ class BuildService : Service() {
             if (node.run(listOf(node.npmCli.path, "-v"), project, log) != 0) throw StepFailed("npm could not start")
 
             log("==> npm i")
-            if (node.run(listOf(node.npmCli.path, "i"), project, log) != 0) throw StepFailed("npm i failed")
+            val installCode = node.run(listOf(node.npmCli.path, "i"), project, log)
+            if (installCode != 0) {
+                log("!! npm i: ${node.describeExit(installCode)}")
+                diagnose(node, project, log)
+                throw StepFailed("npm i failed (${node.describeExit(installCode)})")
+            }
             node.fixShebangs(project, log)
 
             log("==> npm run build")
-            if (node.run(listOf(node.npmCli.path, "run", "build"), project, log) != 0) {
-                throw StepFailed("npm run build failed")
+            val buildCode = node.run(listOf(node.npmCli.path, "run", "build"), project, log)
+            if (buildCode != 0) {
+                log("!! npm run build: ${node.describeExit(buildCode)}")
+                diagnose(node, project, log)
+                throw StepFailed("npm run build failed (${node.describeExit(buildCode)})")
             }
 
             val dist = File(project, "dist")
@@ -99,6 +114,43 @@ class BuildService : Service() {
             busy = false
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
+        }
+    }
+
+    /** Small checks that show which part of the toolchain is broken when a step fails. */
+    private fun diagnose(node: NodeRuntime, project: File, log: (String) -> Unit) {
+        log("==> Diagnostics (to find out why it failed)")
+        val probes = listOf(
+            "system" to """
+                const os=require('os');
+                console.log('node '+process.version+', '+process.platform+' '+process.arch+', RAM free '+Math.round(os.freemem()/1048576)+' MB of '+Math.round(os.totalmem()/1048576)+' MB')
+            """,
+            "esbuild" to """
+                try{require('esbuild').transform('let a=1',{}).then(function(r){console.log('esbuild: OK')},function(e){console.log('esbuild: FAILED '+e.message.split('\n')[0])})}
+                catch(e){console.log('esbuild: '+e.message.split('\n')[0])}
+            """,
+            "rollup" to """
+                try{require('@rollup/rollup-android-arm64');console.log('rollup native: OK')}
+                catch(e){console.log('rollup native: '+e.message.split('\n')[0])}
+            """,
+            "tailwind" to """
+                try{require('@tailwindcss/oxide');console.log('tailwind oxide: OK')}
+                catch(e){console.log('tailwind oxide: '+e.message.split('\n')[0])}
+            """,
+            "lightningcss" to """
+                try{require('lightningcss');console.log('lightningcss: OK')}
+                catch(e){console.log('lightningcss: '+e.message.split('\n')[0])}
+            """
+        )
+        for ((name, js) in probes) {
+            val code = node.run(listOf("-e", js.trimIndent()), project, log)
+            if (code != 0) log("   $name probe: ${node.describeExit(code)}")
+        }
+        val viteCli = File(project, "node_modules/vite/bin/vite.js")
+        if (viteCli.exists()) {
+            log("-- vite --version")
+            val code = node.run(listOf(viteCli.path, "--version"), project, log)
+            if (code != 0) log("   vite: ${node.describeExit(code)}")
         }
     }
 

@@ -96,6 +96,13 @@ class NodeRuntime(private val ctx: Context) {
         }
     }
 
+    /** Human readable exit status. Java reports 128 + n for a process killed by signal n. */
+    fun describeExit(code: Int): String = when {
+        code == 0 -> "ok"
+        code > 128 -> "killed by signal ${code - 128} (${SIGNALS[code - 128] ?: "unknown"})"
+        else -> "exit code $code"
+    }
+
     /**
      * Android has no /usr/bin/env, so scripts that start with `#!/usr/bin/env node` cannot run.
      * Point them at this app's node instead.
@@ -164,6 +171,10 @@ class NodeRuntime(private val ctx: Context) {
     }
 
     companion object {
+        private val SIGNALS = mapOf(
+            1 to "SIGHUP", 2 to "SIGINT", 4 to "SIGILL", 6 to "SIGABRT", 7 to "SIGBUS",
+            9 to "SIGKILL", 11 to "SIGSEGV", 13 to "SIGPIPE", 15 to "SIGTERM", 31 to "SIGSYS"
+        )
         private val ANSI = Regex("\u001B\\[[;?0-9]*[A-Za-z]")
         private val SHEBANG = Regex("^#!\\s*/usr/bin/env\\s+(?:-S\\s+)?node((?:\\s+.*)?)$")
     }
