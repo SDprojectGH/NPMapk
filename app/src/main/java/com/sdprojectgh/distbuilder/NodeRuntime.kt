@@ -65,6 +65,8 @@ class NodeRuntime(private val ctx: Context) {
             unzipAsset("npm.zip", npmDir)
             marker.writeText("ok")
         }
+        // Termux's node looks for an OpenSSL config under /data/data/com.termux, which is off limits here.
+        File(rtDir, "openssl.cnf").writeText("openssl_conf = default_conf\n[default_conf]\n")
         buildCaBundle()
     }
 
@@ -82,6 +84,7 @@ class NodeRuntime(private val ctx: Context) {
         val oldLd = System.getenv("LD_LIBRARY_PATH")
         env["LD_LIBRARY_PATH"] = if (oldLd.isNullOrEmpty()) rtLib.path else "${rtLib.path}:$oldLd"
         env.remove("LD_PRELOAD")
+        env["OPENSSL_CONF"] = File(rtDir, "openssl.cnf").path
         env["SHELL"] = "/system/bin/sh"
         env["NODE_OPTIONS"] = "--max-old-space-size=2048"
         if (caFile.exists()) env["NODE_EXTRA_CA_CERTS"] = caFile.path
